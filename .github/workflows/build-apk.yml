@@ -1,0 +1,53 @@
+name: Build MiRed Android APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'LoginApi2/**'
+      - '.github/workflows/build-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    name: Build debug APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android platform and build tools
+        run: sdkmanager --install "platforms;android-33" "build-tools;33.0.2"
+
+      - name: Build APK
+        working-directory: LoginApi2
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Verify and checksum APK
+        run: |
+          mkdir -p dist
+          cp LoginApi2/app/build/outputs/apk/debug/app-debug.apk dist/mired-debug.apk
+          test -s dist/mired-debug.apk
+          sha256sum dist/mired-debug.apk > dist/mired-debug.apk.sha256
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mired-debug-apk
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
