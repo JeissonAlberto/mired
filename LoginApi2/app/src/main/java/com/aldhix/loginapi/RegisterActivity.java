@@ -1,152 +1,89 @@
 package com.aldhix.loginapi;
 
-import static com.aldhix.loginapi.R.id.etTelefono;
-
 import androidx.appcompat.app.AppCompatActivity;
-
-import android.annotation.SuppressLint;
-import android.app.AlertDialog;
-import android.content.DialogInterface;
+import androidx.appcompat.app.AlertDialog;
 import android.os.Bundle;
-import android.view.View;
+import android.text.TextUtils;
+import android.util.Patterns;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.Toast;
-
+import android.widget.TextView;
 import org.json.JSONException;
 import org.json.JSONObject;
 
 public class RegisterActivity extends AppCompatActivity {
+    private EditText name, email, password, confirmation;
+    private Button submit;
+    private TextView status;
 
-    EditText etName, etEmail, etPassword, etCedula,etTelefono, etDireccion, etConfirmation;
-    Button btnRegister;
-    String name, email, password, cedula,direccion,telefono,confirmation;
-
-    @SuppressLint("MissingInflatedId")
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-
-        getSupportActionBar().setTitle("REGISTRARSE");
-        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-
-        super.onCreate(savedInstanceState);
+    @Override protected void onCreate(Bundle state) {
+        super.onCreate(state);
         setContentView(R.layout.activity_register);
-
-        etName = findViewById(R.id.etName);
-        etCedula = findViewById(R.id.etCedula);
-        etEmail = findViewById(R.id.etEmail);
-        etTelefono = findViewById(R.id.etTelefono);
-        etDireccion = findViewById(R.id.etDireccion);
-
-        etPassword = findViewById(R.id.etPassword);
-        etConfirmation = findViewById(R.id.etConfirmation);
-        btnRegister = findViewById(R.id.btnRegister);
-
-
-        btnRegister.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                checkRegister();
-            }
-        });
-
+        setTitle("Crear cuenta");
+        name = findViewById(R.id.etName);
+        email = findViewById(R.id.etEmail);
+        password = findViewById(R.id.etPassword);
+        confirmation = findViewById(R.id.etConfirmation);
+        status = findViewById(R.id.registerStatus);
+        submit = findViewById(R.id.btnRegister);
+        submit.setOnClickListener(view -> register());
+        findViewById(R.id.btnClose).setOnClickListener(view -> finish());
     }
-    private void checkRegister() {
-        name = etName.getText().toString();
-        cedula = etCedula.getText().toString();
-        email = etEmail.getText().toString();
-        telefono = etTelefono.getText().toString();
-        direccion = etDireccion.getText().toString();
-        password = etPassword.getText().toString();
-        confirmation = etConfirmation.getText().toString();
 
-        if (name.isEmpty() || email.isEmpty() || password.isEmpty() || cedula.isEmpty() || telefono.isEmpty() || direccion.isEmpty() ) {
-
-            alertFail("Datos requeridos ");
-        } else if (!password.equals(confirmation)) {
-            alertFail("Contraceña no coincide.");
-        } else {
-            sendRegister();
+    private void register() {
+        String person = name.getText().toString().trim();
+        String address = email.getText().toString().trim();
+        String pass = password.getText().toString();
+        String repeat = confirmation.getText().toString();
+        status.setText("");
+        if (TextUtils.isEmpty(person)) { invalid(name, "Escribe tu nombre."); return; }
+        if (!Patterns.EMAIL_ADDRESS.matcher(address).matches()) {
+            invalid(email, "Escribe un correo válido."); return;
         }
-    }
-
-    private void sendRegister() {
-        JSONObject params = new JSONObject();
+        if (pass.isEmpty()) { invalid(password, "Escribe una contraseña."); return; }
+        if (!pass.equals(repeat)) { invalid(confirmation, "Las contraseñas no coinciden."); return; }
+        String payload;
         try {
-            params.put("name", name);
-            params.put("email", email);
-            params.put("password", password);
-            params.put("password_confirmation", confirmation);
-
-        }catch (JSONException e){
-            e.printStackTrace();
+            JSONObject request = new JSONObject();
+            request.put("name", person);
+            request.put("email", address);
+            request.put("password", pass);
+            request.put("password_confirmation", repeat);
+            payload = request.toString();
+        } catch (JSONException ignored) {
+            status.setText("No pudimos preparar el registro. Intenta de nuevo.");
+            return;
         }
-        String data = params.toString();
-        String url = getString(R.string.api_server)+"/register";
 
-        new Thread(new Runnable() {
-            @Override
-            public void run() {
-            Http http = new Http(RegisterActivity.this, url);
-            http.setMethod("post");
-            http.setData(data);
+        submit.setEnabled(false);
+        status.setText("Creando tu cuenta…");
+        new Thread(() -> {
+            Http http = new Http(this, getString(R.string.api_server) + "/register");
+            http.setMethod("POST");
+            http.setData(payload);
             http.send();
-
-            runOnUiThread(new Runnable() {
-                @Override
-                public void run() {
-                    Integer code = http.getStatusCode();
-                    if (code ==201 || code ==200){
-                        alertSuccess("Register Successfuly.");
-                    }
-                    else if (code == 422){
-                        try {
-                            JSONObject response = new JSONObject(http.getResponse());
-                            String msg = response.getString("message");
-                            alertFail("msg");
-
-                        }catch (JSONException e){
-                            e.printStackTrace();
-
-                        }
-                    }
-                    else {
-                        Toast.makeText(RegisterActivity.this, "Error",+ Toast.LENGTH_SHORT).show();
-                    }
-
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                submit.setEnabled(true);
+                int code = http.getStatusCode();
+                if (code == 200 || code == 201) {
+                    status.setText("");
+                    submit.setEnabled(false);
+                    new AlertDialog.Builder(this).setTitle("Cuenta creada")
+                        .setMessage("Ya puedes iniciar sesión.")
+                        .setCancelable(false)
+                        .setPositiveButton("Volver al inicio de sesión", (dialog, which) -> finish()).show();
+                } else if (code == 422) {
+                    status.setText("El servidor no aceptó los datos. Revisa el correo y la contraseña e intenta de nuevo.");
+                } else {
+                    status.setText("No se pudo confirmar el registro. Si se interrumpió la conexión, intenta iniciar sesión antes de enviarlo de nuevo.");
                 }
             });
-            }
         }).start();
-
     }
 
-    private void alertSuccess(String s) {
-        new AlertDialog.Builder(this)
-                .setTitle("Success")
-                .setIcon(R.drawable.ic_check)
-                .setMessage(s)
-                .setPositiveButton("Login", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialogInterface, int which) {
-                        onBackPressed();
-
-                    }
-                })
-                .show();
-    }
-
-    private void alertFail(String s) {
-        new AlertDialog.Builder(this)
-                .setTitle("Failed")
-                .setIcon(R.drawable.ic_warning)
-                .setMessage(s)
-                .setPositiveButton("OK", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        dialog.dismiss();
-
-                    }
-                }).show();
+    private static void invalid(EditText field, String message) {
+        field.setError(message);
+        field.requestFocus();
     }
 }

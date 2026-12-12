@@ -1,0 +1,27 @@
+<resources>
+<string name="wifi_title">Estado de tu Wi-Fi</string>
+<string name="wifi_refresh">Actualizar diagnóstico</string>
+<string name="wifi_show_details">Ver detalles de red</string>
+<string name="wifi_hide_details">Ocultar detalles de red</string>
+<string name="wifi_details_unavailable">No hay detalles de Wi-Fi disponibles.</string>
+<string name="wifi_details_unknown">No disponible</string>
+<string name="wifi_details_format">Puerta de enlace: %1$s\nDNS configurado: %2$s\nEsta pantalla muestra la configuración, no prueba que los servidores respondan.</string>
+<string name="wifi_status_old_android">El diagnóstico detallado requiere Android 6 o superior.</string>
+<string name="wifi_status_no_network">Sin conexión activa. Conéctate a tu red Wi-Fi y actualiza.</string>
+<string name="wifi_status_vpn">VPN activa. No se puede atribuir el estado a tu Wi-Fi.</string>
+<string name="wifi_status_not_wifi">Tu conexión activa no es Wi-Fi. Conéctate y actualiza.</string>
+<string name="wifi_status_portal">Wi-Fi conectado. Android detectó una página de inicio de sesión.</string>
+<string name="wifi_status_validated">Wi-Fi conectado. Android verificó el acceso a Internet.</string>
+<string name="wifi_status_unverified">Wi-Fi conectado. Android aún no valida Internet.</string>
+<string name="wifi_service_title">Tu servicio MiRed</string>
+<string name="wifi_retry">Reintentar</string>
+<string name="wifi_change_password">Cambiar contraseña del Wi-Fi</string>
+<string name="wifi_service_signin">Vuelve a iniciar sesión para consultar tu servicio.</string>
+<string name="wifi_service_loading">Consultando tu servicio…</string>
+<string name="wifi_service_loaded">Datos del servicio</string>
+<string name="wifi_service_unavailable">No pudimos consultar tu servicio. Revisa la conexión y pulsa Reintentar.</string>
+<string name="wifi_tech">Tecnología: %1$s</string>
+<string name="wifi_price">Precio: %1$s</string>
+<string name="wifi_speed">Velocidad contratada: %1$s</string>
+<string name="wifi_ssid">Red registrada: %1$s</string>
+</resources>
