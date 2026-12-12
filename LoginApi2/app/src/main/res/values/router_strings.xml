@@ -7,4 +7,11 @@
 <string name="router_panel_wifi_needed">Conéctate por Wi-Fi sin VPN. Esta función requiere Android 6 o superior.</string>
 <string name="router_panel_return">Si el panel no abre o el certificado no es válido, no uses HTTP. Verifica el modelo y la configuración con tu proveedor.</string>
 <string name="router_panel_no_browser">No se encontró un navegador para abrir el panel.</string>
+<string name="router_probe_button">Probar acceso HTTPS sin iniciar sesión</string>
+<string name="router_probe_running">Comprobando conexión local…</string>
+<string name="router_probe_response">HTTPS respondió (HTTP %1$d). No se inició sesión.</string>
+<string name="router_probe_tls">No se pudo validar TLS. No ingreses credenciales.</string>
+<string name="router_probe_timeout">El panel no respondió a tiempo por HTTPS.</string>
+<string name="router_probe_unavailable">No se pudo contactar el panel por HTTPS.</string>
+<string name="router_probe_changed">La red o dirección cambió. Vuelve a ejecutar la prueba.</string>
 </resources>

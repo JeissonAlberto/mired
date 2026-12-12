@@ -31,6 +31,12 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Test local address validation (no network)
+        run: |
+          mkdir -p build/router-smoke
+          javac -d build/router-smoke LoginApi2/app/src/main/java/com/aldhix/loginapi/RouterAddress.java LoginApi2/tests/RouterAddressSmoke.java
+          java -cp build/router-smoke com.aldhix.loginapi.RouterAddressSmoke
+
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
         with:
