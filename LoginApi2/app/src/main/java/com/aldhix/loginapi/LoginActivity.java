@@ -35,6 +35,8 @@ public class LoginActivity extends AppCompatActivity {
 
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
+        findViewById(R.id.btnRouterPanel).setOnClickListener(view ->
+                startActivity(new Intent(this, RouterPanelActivity.class)));
 
         localStorage = new LocalStorage(LoginActivity.this);
 

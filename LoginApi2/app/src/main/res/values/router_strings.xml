@@ -1,0 +1,10 @@
+<resources>
+<string name="router_panel_title">Panel local del router</string>
+<string name="router_panel_guide">Conéctate a tu propia red Wi-Fi. Abre el panel y elige Wi-Fi o WLAN para cambiar la clave de la red. La app no guarda usuarios ni contraseñas. No ingreses credenciales si el navegador advierte que el sitio no es seguro.</string>
+<string name="router_panel_address">Dirección IP privada del router</string>
+<string name="router_panel_invalid">Escribe una dirección IP privada válida, sin puerto ni enlace.</string>
+<string name="router_panel_open">Abrir panel por HTTPS</string>
+<string name="router_panel_wifi_needed">Conéctate por Wi-Fi sin VPN. Esta función requiere Android 6 o superior.</string>
+<string name="router_panel_return">Si el panel no abre o el certificado no es válido, no uses HTTP. Verifica el modelo y la configuración con tu proveedor.</string>
+<string name="router_panel_no_browser">No se encontró un navegador para abrir el panel.</string>
+</resources>
