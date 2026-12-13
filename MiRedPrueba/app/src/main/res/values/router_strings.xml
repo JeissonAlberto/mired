@@ -1,0 +1,14 @@
+<resources>
+<string name="router_panel_title">Panel local del router</string>
+<string name="router_panel_guide">Conéctate a tu red Wi-Fi e ingresa la dirección del router. Solo se comprueba HTTPS. No se inicia sesión, no se guardan credenciales y no se cambia la configuración.</string>
+<string name="router_panel_address">Dirección IP privada del router</string>
+<string name="router_panel_invalid">Escribe una dirección IP privada válida, sin puerto ni enlace.</string>
+<string name="router_panel_wifi_needed">Conéctate por Wi-Fi sin VPN. Esta función requiere Android 6 o superior.</string>
+<string name="router_probe_button">Probar acceso HTTPS sin iniciar sesión</string>
+<string name="router_probe_running">Comprobando conexión local…</string>
+<string name="router_probe_response">HTTPS respondió (HTTP %1$d). No se inició sesión.</string>
+<string name="router_probe_tls">No se pudo validar TLS. No ingreses credenciales.</string>
+<string name="router_probe_timeout">El panel no respondió a tiempo por HTTPS.</string>
+<string name="router_probe_unavailable">No se pudo contactar el panel por HTTPS.</string>
+<string name="router_probe_changed">La red o dirección cambió. Vuelve a ejecutar la prueba.</string>
+</resources>
