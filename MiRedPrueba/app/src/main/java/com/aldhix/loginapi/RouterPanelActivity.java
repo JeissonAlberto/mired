@@ -18,6 +18,8 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.app.Activity;
 import java.io.IOException;
+import java.net.ConnectException;
+import java.net.NoRouteToHostException;
 import java.net.Proxy;
 import java.net.SocketTimeoutException;
 import java.net.URL;
@@ -116,7 +118,9 @@ public final class RouterPanelActivity extends Activity {
                 connection.setReadTimeout(3500);
                 connection.setInstanceFollowRedirects(false);
                 connection.setUseCaches(false);
-                connection.setRequestMethod("HEAD");
+                // Some router panels reject HEAD; request the same resource as a browser.
+                // Inspect status/headers only. Never read the body, submit credentials or follow redirects.
+                connection.setRequestMethod("GET");
                 int code = connection.getResponseCode();
                 if (code >= 200 && code < 300 || code == 401 || code == 405) {
                     verified = true;
@@ -136,7 +140,13 @@ public final class RouterPanelActivity extends Activity {
                 result = getString(R.string.router_probe_tls);
             } catch (SocketTimeoutException ignored) {
                 result = getString(R.string.router_probe_timeout);
-            } catch (IOException | SecurityException ignored) {
+            } catch (NoRouteToHostException ignored) {
+                result = getString(R.string.router_probe_unreachable);
+            } catch (ConnectException ignored) {
+                result = getString(R.string.router_probe_connect);
+            } catch (SecurityException ignored) {
+                result = getString(R.string.router_probe_permission);
+            } catch (IOException ignored) {
                 result = getString(R.string.router_probe_unavailable);
             } finally {
                 if (connection != null) connection.disconnect();

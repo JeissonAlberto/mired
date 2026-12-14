@@ -13,4 +13,7 @@
 <string name="router_probe_changed">La red o dirección cambió. Vuelve a ejecutar la prueba.</string>
 <string name="router_panel_manage">Abrir panel Wi-Fi por HTTPS</string>
 <string name="router_panel_no_browser">No se encontró un navegador para abrir el panel.</string>
+<string name="router_probe_unreachable">Android no encuentra una ruta al panel en esta red.</string>
+<string name="router_probe_connect">No se pudo abrir la conexión HTTPS en el puerto 443.</string>
+<string name="router_probe_permission">Android bloqueó el acceso local de MiRed.</string>
 </resources>

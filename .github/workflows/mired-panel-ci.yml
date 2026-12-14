@@ -1,6 +1,8 @@
 name: Verify MiRed router panel
 
 on:
+  push:
+    branches: ['fix/mired-https-get-20261214']
   pull_request:
     paths:
       - '.github/workflows/mired-panel-ci.yml'
@@ -17,7 +19,7 @@ jobs:
       - name: Checkout approved source
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-java@v4
         with:
