@@ -1,0 +1,14 @@
+name: Verify Avidtel SmartOLT adapter
+on:
+  push:
+    branches: ['feature/avidtel-smartolt-adapter-20261214']
+permissions:
+  contents: read
+jobs:
+  adapter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: php -l app/Wifi/SmartOltWifi.php && php -d zend.exception_ignore_args=1 tests/Smoke/SmartOltWifiSmoke.php
