@@ -1,0 +1,57 @@
+name: Verify and build Avidtel dual-band pilot
+on:
+  push:
+    branches: ['feature/avidtel-dual-band-pilot-20261214']
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check PHP and test SmartOLT band mapping without network writes
+        run: |
+          php -l app/Http/Controllers/AvidtelWifiPilotController.php
+          php -l config/avidtel_wifi.php
+          php -l routes/api.php
+          php -l database/migrations/2026_12_14_190000_create_avidtel_wifi_pilot_requests.php
+          php -d zend.exception_ignore_args=1 tests/Smoke/SmartOltWifiSmoke.php
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
+      - name: Build and lint pilot APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdkmanager --install "platforms;android-33" "build-tools;33.0.2"
+          cp -r LoginApi2/gradle MiRedPrueba/
+          cp LoginApi2/gradlew MiRedPrueba/
+          cd MiRedPrueba
+          for attempt in 1 2; do
+            if bash ./gradlew --no-daemon assembleDebug lintDebug 2>&1 | tee "$RUNNER_TEMP/pilot-gradle.log"; then break; fi
+            if [ "$attempt" = 2 ] || ! grep -Fq "status code 429" "$RUNNER_TEMP/pilot-gradle.log"; then exit 1; fi
+            sleep 30
+          done
+      - name: Verify APK signature and live launcher
+        run: |
+          mkdir pilot
+          cp MiRedPrueba/app/build/outputs/apk/debug/app-debug.apk pilot/Avidtel-DualBand-Piloto.apk
+          "$ANDROID_HOME/build-tools/33.0.2/apksigner" verify --verbose pilot/Avidtel-DualBand-Piloto.apk
+          "$ANDROID_HOME/build-tools/33.0.2/aapt" dump badging pilot/Avidtel-DualBand-Piloto.apk > "$RUNNER_TEMP/pilot-badging"
+          grep -F "package: name='com.avidtel.wifi.pilot'" "$RUNNER_TEMP/pilot-badging"
+          grep -F "launchable-activity: name='com.aldhix.loginapi.WifiLiveActivity'" "$RUNNER_TEMP/pilot-badging"
+          cd pilot
+          sha256sum *.apk > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Avidtel-DualBand-Piloto
+          path: pilot/
+          retention-days: 7
+          if-no-files-found: error

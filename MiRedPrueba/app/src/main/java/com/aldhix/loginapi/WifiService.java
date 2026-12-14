@@ -38,15 +38,15 @@ final class WifiService {
         return request("GET", ROOT, shortLivedSession, null, null).body;
     }
 
-    Result rename(String shortLivedSession, UUID requestId, String name) throws IOException, JSONException {
-        if (WifiRules.ssidError(name) != null) return Result.REJECTED;
-        return update(shortLivedSession, requestId, new JSONObject().put("action", "rename").put("ssid", name));
+    Result rename(String shortLivedSession, UUID requestId, String band, String name) throws IOException, JSONException {
+        if (!isBand(band) || WifiRules.ssidError(name) != null || !name.matches("[ -~]+")) return Result.REJECTED;
+        return update(shortLivedSession, requestId, new JSONObject().put("action", "rename").put("band", band).put("avidtelPilotSsid", name));
     }
 
-    Result changePassphrase(String shortLivedSession, UUID requestId, String passphrase)
+    Result changePassphrase(String shortLivedSession, UUID requestId, String band, String passphrase)
             throws IOException, JSONException {
-        if (WifiRules.passphraseError(passphrase) != null) return Result.REJECTED;
-        return update(shortLivedSession, requestId, new JSONObject().put("action", "change_passphrase")
+        if (!isBand(band) || WifiRules.passphraseError(passphrase) != null || passphrase.length() > 32) return Result.REJECTED;
+        return update(shortLivedSession, requestId, new JSONObject().put("action", "change_passphrase").put("band", band)
                 .put("newPassphrase", passphrase));
     }
 
@@ -57,6 +57,8 @@ final class WifiService {
         return update(shortLivedSession, requestId, new JSONObject().put("action", block ? "block" : "unblock")
                 .put("mac", normalized));
     }
+
+    private static boolean isBand(String band) { return "2.4".equals(band) || "5".equals(band); }
 
     private Result update(String session, UUID id, JSONObject payload) throws IOException, JSONException {
         if (id == null) throw new IllegalArgumentException("Falta el ID de la operación.");
@@ -80,7 +82,7 @@ final class WifiService {
         try {
             conn.setRequestMethod(method);
             conn.setConnectTimeout(5000);
-            conn.setReadTimeout(8000);
+            conn.setReadTimeout(35000);
             conn.setUseCaches(false);
             conn.setInstanceFollowRedirects(false);
             conn.setRequestProperty("Authorization", "Bearer " + session);

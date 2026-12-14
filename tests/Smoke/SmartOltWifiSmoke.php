@@ -52,4 +52,15 @@ expect($service->checkSsid('5','Casa') === 'UNVERIFIED','stored not trusted');
 $reply['wifi_settings'][0]['reported_ssid'] = 'Casa';
 expect($service->checkSsid('5','Casa') === 'SSID_VERIFIED','live observed');
 expect($service->checkSsid('2.4','Casa') === 'UNVERIFIED','wrong band');
+$reply['wifi_settings'] = [
+    ['primary'=>true,'band'=>'2.4GHz','status'=>'enabled','reported_ssid'=>'Casa24','password'=>'must-not-leave'],
+    ['primary'=>true,'band'=>'5GHz','status'=>'enabled','reported_ssid'=>'Casa5'],
+    ['primary'=>false,'band'=>'5GHz','status'=>'enabled','reported_ssid'=>'Guest'],
+];
+expect($service->readBands() === [
+    ['band'=>'2.4','reportedName'=>'Casa24'], ['band'=>'5','reportedName'=>'Casa5'],
+], 'two real bands; secondary and credentials not returned');
+expect(str_ends_with(end($calls)[1], '/get_wifi_settings/ONT_TEST'), 'normal read does not request live read');
+$reply['wifi_settings'][] = $reply['wifi_settings'][0];
+refuses(fn() => $service->readBands(), RuntimeException::class);
 echo "SmartOLT Wi-Fi adapter smoke: OK\n";

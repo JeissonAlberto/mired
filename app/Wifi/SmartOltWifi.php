@@ -43,6 +43,32 @@ final class SmartOltWifi
         return 'ACCEPTED_NOT_VERIFIED';
     }
 
+    public function readBands(): array
+    {
+        $payload = $this->request('GET', 'get_wifi_settings', null, null);
+        if (($payload['status'] ?? null) !== true || !is_array($payload['wifi_settings'] ?? null)) {
+            throw new RuntimeException('Invalid Wi-Fi settings.');
+        }
+        $result = [];
+        $seen = [];
+        foreach ($payload['wifi_settings'] as $row) {
+            if (!is_array($row) || ($row['primary'] ?? null) !== true || ($row['status'] ?? null) !== 'enabled') {
+                continue;
+            }
+            $band = match ($row['band'] ?? null) { '2.4GHz' => '2.4', '5GHz' => '5', default => null };
+            if ($band === null) {
+                continue;
+            }
+            if (isset($seen[$band])) {
+                throw new RuntimeException('Ambiguous radio configuration.');
+            }
+            $seen[$band] = true;
+            $reported = $row['reported_ssid'] ?? null;
+            $result[] = ['band' => $band, 'reportedName' => is_string($reported) ? $reported : null];
+        }
+        return $result;
+    }
+
     // SmartOLT never supplies the Wi-Fi password from the ONT. For a password
     // change, confirmation requires a client to reconnect with the new password.
     public function checkSsid(string $band, string $expected): string

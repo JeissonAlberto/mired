@@ -25,3 +25,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/userUpdate/{user}', [UserController::class, 'updateUser']);
     Route::put('/updatePassword/{service}', [ServiceController::class, 'updatePassword']);
 });
+
+
+// The pilot uses its own expiring capability, not a legacy account token.
+Route::prefix('v1/me/wifi')->middleware('throttle:6,1')->group(function (): void {
+    Route::get('/', [\App\Http\Controllers\AvidtelWifiPilotController::class, 'show']);
+    Route::post('/operations', [\App\Http\Controllers\AvidtelWifiPilotController::class, 'change']);
+});

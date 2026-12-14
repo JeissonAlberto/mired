@@ -12,6 +12,8 @@ class TrimStrings extends Middleware
      * @var array<int, string>
      */
     protected $except = [
+        'avidtelPilotSsid',
+        'newPassphrase',
         'current_password',
         'password',
         'password_confirmation',
