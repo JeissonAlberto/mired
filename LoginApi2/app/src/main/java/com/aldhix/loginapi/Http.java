@@ -2,7 +2,6 @@ package com.aldhix.loginapi;
 
 
 import android.content.Context;
-import android.util.Log;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -47,51 +46,50 @@ public class Http {
         return statusCode;
     }
     public void send(){
+        HttpURLConnection connection = null;
+        statusCode = 0;
+        response = null;
         try{
             URL sUrl = new URL(url);
-            HttpURLConnection connection = (HttpURLConnection)  sUrl.openConnection();
+            connection = (HttpURLConnection) sUrl.openConnection();
+            connection.setConnectTimeout(10000);
+            connection.setReadTimeout(10000);
             connection.setRequestMethod(method);
             connection.setRequestProperty("Content-Type", "application/json");
             connection.setRequestProperty("X-Requested-With", "XMLHttpRequest");
-            Log.e("token", token.toString());
             if(token){
                 connection.setRequestProperty("Authorization", "Bearer " +localStorage.getToken());
-                Log.e("token", token.toString());
             }
-            Log.e("method", method.toString());
             if(! method.equals("GET")){
                 connection.setDoOutput(true);
             }
             if(data != null){
-                OutputStream os = connection.getOutputStream();
-                os.write(data.getBytes());
-                os.flush();
-                os.close();
+                try (OutputStream os = connection.getOutputStream()) {
+                    os.write(data.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                }
             }
             statusCode = connection.getResponseCode();
 
-           InputStreamReader isr;
-            if (statusCode >= 200 && statusCode <= 299) {
-                // if success response
-                isr = new InputStreamReader(connection.getInputStream());
-            }else {
-                //if error response
-                isr = new InputStreamReader(connection.getErrorStream());
-
+            InputStream stream = statusCode >= 200 && statusCode <= 299
+                ? connection.getInputStream() : connection.getErrorStream();
+            if (stream == null) return;
+            try (BufferedReader reader = new BufferedReader(new InputStreamReader(stream, java.nio.charset.StandardCharsets.UTF_8))) {
+                StringBuilder body = new StringBuilder();
+                char[] buffer = new char[4096];
+                for (int count; (count = reader.read(buffer)) != -1;) {
+                    if (body.length() + count > 1024 * 1024) {
+                        statusCode = 0;
+                        return;
+                    }
+                    body.append(buffer, 0, count);
+                }
+                response = body.toString();
             }
-            Log.e("todo", connection.toString());
-            BufferedReader br = new BufferedReader(isr);
-            StringBuffer sb = new StringBuffer();
-            String line;
-            while ((line = br.readLine()) !=null){
-                sb.append(line);
-
-            }
-            br.close();
-            response = sb.toString();
-
-        }catch (IOException e){
-            e.printStackTrace();
+        } catch (IOException | IllegalArgumentException ignored) {
+            statusCode = 0;
+            response = null;
+        } finally {
+            if (connection != null) connection.disconnect();
         }
     }
 

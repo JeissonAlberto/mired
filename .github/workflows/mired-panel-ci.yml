@@ -1,0 +1,54 @@
+name: Verify MiRed router panel
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/mired-panel-ci.yml'
+      - 'MiRedPrueba/**'
+
+permissions:
+  contents: read
+
+jobs:
+  diagnostic-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout approved source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
+      - name: Install pinned SDK and build tools
+        run: sdkmanager --install "platforms;android-33" "build-tools;33.0.2"
+      - name: Test private IP validation and compile diagnostic-only app
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/router-smoke"
+          javac -d "$RUNNER_TEMP/router-smoke" MiRedPrueba/app/src/main/java/com/aldhix/loginapi/RouterAddress.java LoginApi2/tests/RouterAddressSmoke.java
+          java -cp "$RUNNER_TEMP/router-smoke" com.aldhix.loginapi.RouterAddressSmoke
+          cp -r LoginApi2/gradle MiRedPrueba/
+          cp LoginApi2/gradlew MiRedPrueba/
+          cd MiRedPrueba
+          bash ./gradlew --no-daemon assembleDebug lintDebug
+      - name: Verify signature and package; compute checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir dist-diagnostic
+          cp MiRedPrueba/app/build/outputs/apk/debug/app-debug.apk dist-diagnostic/MiRed-Prueba.apk
+          TOOLS="$ANDROID_HOME/build-tools/33.0.2"
+          "$TOOLS/apksigner" verify --verbose dist-diagnostic/MiRed-Prueba.apk
+          "$TOOLS/aapt" dump badging dist-diagnostic/MiRed-Prueba.apk > "$RUNNER_TEMP/mired-badging.txt"
+          grep -F "package: name='com.aldhix.mired.diagnostico'" "$RUNNER_TEMP/mired-badging.txt"
+          grep -F "launchable-activity: name='com.aldhix.loginapi.RouterPanelActivity'" "$RUNNER_TEMP/mired-badging.txt"
+          cd dist-diagnostic
+          sha256sum MiRed-Prueba.apk | tee MiRed-Prueba.apk.sha256

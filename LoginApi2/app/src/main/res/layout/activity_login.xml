@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:gravity="center"
-    android:orientation="vertical"
-    android:paddingHorizontal="58dp"
+    android:fillViewport="true"
     tools:context=".LoginActivity">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+      android:gravity="center" android:orientation="vertical" android:padding="24dp">
 
 
     <ImageView
@@ -36,21 +36,28 @@
 
     <Button
         android:id="@+id/btnLogin"
-        android:layout_width="245dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="INGRESAR" />
 
     <Button
         android:id="@+id/btnRegister"
-        android:layout_width="245dp"
+        android:layout_width="match_parent"
         android:layout_height="49dp"
         android:text="REGISTRARSE" />
 
     <Button
         android:id="@+id/confirm_button"
-        android:layout_width="245dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="recuperar contraceña" />
 
 
-</LinearLayout>
+    <Button
+        android:id="@+id/btnRouterPanel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:text="@string/router_panel_title" />
+  </LinearLayout>
+</ScrollView>
