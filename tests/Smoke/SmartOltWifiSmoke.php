@@ -63,4 +63,17 @@ expect($service->readBands() === [
 expect(str_ends_with(end($calls)[1], '/get_wifi_settings/ONT_TEST'), 'normal read does not request live read');
 $reply['wifi_settings'][] = $reply['wifi_settings'][0];
 refuses(fn() => $service->readBands(), RuntimeException::class);
+
+array_pop($reply['wifi_settings']);
+$reply['source'] = 'cached';
+$r = $service->audit();
+expect($r === ['state'=>'read_ok','source'=>'cached','primary_radio_2_4'=>true,'primary_radio_5'=>true], 'audit shows capabilities only');
+expect(!str_contains(json_encode($r), 'must-not-leave') && !str_contains(json_encode($r), 'Casa24'), 'audit never shows sensitive settings');
+expect(end($calls)[0] === 'GET' && end($calls)[3] === null, 'audit is read-only');
+$code = 409;
+expect($service->audit() === ['state'=>'check_integrated_tr069'], 'integrated profile check');
+$code = 403;
+expect($service->audit() === ['state'=>'access_denied'], 'safe auth failure');
+$code = 429;
+expect($service->audit() === ['state'=>'rate_limited'], 'safe rate limit failure');
 echo "SmartOLT Wi-Fi adapter smoke: OK\n";

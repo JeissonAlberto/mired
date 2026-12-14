@@ -69,6 +69,38 @@ final class SmartOltWifi
         return $result;
     }
 
+    // The audit returns only band capabilities, never names, passwords or records.
+    public function audit(): array
+    {
+        try {
+            $payload = $this->request('GET', 'get_wifi_settings', null, null);
+        } catch (SmartOltHttpFailure $error) {
+            $state = match ($error->httpStatus) {
+                400, 404 => 'check_ont_id',
+                401, 403 => 'access_denied',
+                409 => 'check_integrated_tr069',
+                429 => 'rate_limited',
+                default => 'temporarily_unavailable',
+            };
+            return ['state' => $state];
+        }
+        if (($payload['status'] ?? null) !== true || !is_array($payload['wifi_settings'] ?? null)) {
+            return ['state' => 'unconfirmed_response'];
+        }
+        $bands = ['2.4GHz' => false, '5GHz' => false];
+        foreach ($payload['wifi_settings'] as $row) {
+            if (!is_array($row)) continue;
+            $band = $row['band'] ?? null;
+            if (is_string($band) && array_key_exists($band, $bands)
+                && ($row['primary'] ?? null) === true && ($row['status'] ?? null) === 'enabled') {
+                $bands[$band] = true;
+            }
+        }
+        $source = ($payload['source'] ?? null) === 'cached' ? 'cached' : 'unspecified';
+        return ['state' => 'read_ok', 'source' => $source,
+            'primary_radio_2_4' => $bands['2.4GHz'], 'primary_radio_5' => $bands['5GHz']];
+    }
+
     // SmartOLT never supplies the Wi-Fi password from the ONT. For a password
     // change, confirmation requires a client to reconnect with the new password.
     public function checkSsid(string $band, string $expected): string
@@ -96,7 +128,10 @@ final class SmartOltWifi
     {
         $url = $this->origin . $path . '/' . rawurlencode($this->onu) . ($query === null ? '' : '?' . $query);
         [$status, $json] = ($this->transport)($method, $url, $this->token, $data);
-        if ($status !== 200 || !is_string($json) || strlen($json) > 131072) {
+        if ($status !== 200) {
+            throw new SmartOltHttpFailure(is_int($status) ? $status : 0);
+        }
+        if (!is_string($json) || strlen($json) > 131072) {
             throw new RuntimeException('SmartOLT request was not confirmed.');
         }
         $payload = json_decode($json, true, 32);
@@ -144,5 +179,13 @@ final class SmartOltWifi
     public function __debugInfo(): array
     {
         return ['provider' => 'SmartOLT'];
+    }
+}
+
+final class SmartOltHttpFailure extends RuntimeException
+{
+    public function __construct(public readonly int $httpStatus)
+    {
+        parent::__construct('SmartOLT did not return a successful read or write.');
     }
 }

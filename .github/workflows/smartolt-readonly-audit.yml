@@ -1,0 +1,22 @@
+name: Verify SmartOLT read-only connector
+on:
+  push:
+    branches: ['feature/avidtel-smartolt-readonly-audit-20261214']
+permissions:
+  contents: read
+jobs:
+  connector:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          php -l tools/smartolt-audit.php
+          php -d zend.exception_ignore_args=1 tests/Smoke/SmartOltWifiSmoke.php
+          set +e
+          php tools/smartolt-audit.php example ONT_TEST > audit-no-token.txt 2>&1
+          code=$?
+          set -e
+          test "$code" -eq 2
+          grep -F 'SMARTOLT_READ_TOKEN' audit-no-token.txt
