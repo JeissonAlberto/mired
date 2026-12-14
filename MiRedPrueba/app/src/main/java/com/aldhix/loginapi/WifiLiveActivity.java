@@ -37,10 +37,13 @@ public final class WifiLiveActivity extends Activity {
     private WifiService service;
     private String session;
     private JSONArray current;
+    private PilotAccessStore store;
+    private PilotAccessStore.Access pendingSave;
     private boolean busy;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        store = new PilotAccessStore(this);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
@@ -54,8 +57,8 @@ public final class WifiLiveActivity extends Activity {
         addWithGap(page, label("Mi Wi-Fi", 32, INK, true), 8);
         status = label("Conecta el servicio Avidtel para leer tu ONT.", 15, INK, true);
         addWithGap(page, status, 12);
-        connect = button("Conectar servicio", true, () -> { if (service == null) configure(); else refresh(); });
-        exit = button("Cerrar sesión", false, this::disconnect);
+        connect = button("Configurar acceso", true, () -> { if (service == null) configure(); else refresh(); });
+        exit = button("Quitar acceso guardado", false, this::confirmDisconnect);
         exit.setVisibility(View.GONE);
         addWithGap(page, connect, 12);
         addWithGap(page, exit, 8);
@@ -63,6 +66,7 @@ public final class WifiLiveActivity extends Activity {
         addWithGap(page, bands, 16);
         addWithGap(page, label("Piloto de gestión remota · el filtro MAC no está disponible.", 13, MUTED, false), 12);
         setContentView(scroll);
+        openSavedAccess();
     }
 
     private void configure() {
@@ -86,11 +90,51 @@ public final class WifiLiveActivity extends Activity {
                 return;
             }
             session = capability;
+            pendingSave = new PilotAccessStore.Access(origin.getText().toString().trim(), capability);
             d.dismiss();
             exit.setVisibility(View.VISIBLE);
-            connect.setText("Volver a leer");
+            connect.setText("Actualizar redes");
             refresh();
         });
+    }
+
+    private void openSavedAccess() {
+        progress(true, "Abriendo Avidtel…");
+        worker.execute(() -> {
+            PilotAccessStore.Access saved = null;
+            WifiService client = null;
+            boolean failed = false;
+            try {
+                saved = store.load();
+                if (saved != null) client = new WifiService(URI.create(saved.origin));
+            } catch (Exception ignored) { failed = true; }
+            PilotAccessStore.Access restored = saved;
+            WifiService instance = client;
+            boolean restoreError = failed;
+            runOnUiThread(() -> {
+                if (isDestroyed() || isFinishing()) return;
+                busy = false;
+                if (instance == null) {
+                    if (restoreError) exit.setVisibility(View.VISIBLE);
+                    progress(false, restoreError ? "No se pudo abrir el acceso guardado. Configura el acceso de nuevo."
+                        : "El administrador configura el acceso una sola vez.");
+                    return;
+                }
+                service = instance;
+                session = restored.code;
+                connect.setText("Actualizar redes");
+                exit.setVisibility(View.VISIBLE);
+                refresh();
+            });
+        });
+    }
+
+    private void confirmDisconnect() {
+        if (busy) return;
+        new AlertDialog.Builder(this).setTitle("¿Quitar el acceso?")
+            .setMessage("El administrador tendrá que configurarlo de nuevo en este teléfono.")
+            .setNegativeButton("Cancelar", null)
+            .setPositiveButton("Quitar acceso", (dialog, option) -> disconnect()).show();
     }
 
     private void disconnect() {
@@ -98,27 +142,42 @@ public final class WifiLiveActivity extends Activity {
         service = null;
         session = null;
         current = null;
-        exit.setVisibility(View.GONE);
-        connect.setText("Conectar servicio");
-        status.setText("Sesión cerrada.");
-        render();
+        pendingSave = null;
+        progress(true, "Quitando el acceso…");
+        worker.execute(() -> {
+            boolean removed = store.clear();
+            runOnUiThread(() -> {
+                if (isDestroyed() || isFinishing()) return;
+                exit.setVisibility(removed ? View.GONE : View.VISIBLE);
+                connect.setText("Configurar acceso");
+                progress(false, removed ? "Acceso eliminado." : "No se pudo borrar el acceso. Intenta de nuevo.");
+            });
+        });
     }
 
     private void refresh() {
         if (busy || service == null) return;
         WifiService active = service;
         String key = session;
+        PilotAccessStore.Access saveAfterRead = pendingSave;
         current = null;
         progress(true, "Leyendo nombres reportados por la ONT…");
         worker.execute(() -> {
             JSONArray data = null;
             try { data = active.loadSettings(key).optJSONArray("bands"); } catch (Exception ignored) {}
+            boolean saved = false;
+            if (data != null && saveAfterRead != null) {
+                try { saved = store.save(saveAfterRead); } catch (Exception ignored) {}
+            }
             JSONArray result = data;
+            boolean savedNow = saved;
             runOnUiThread(() -> {
                 if (isDestroyed() || isFinishing()) return;
                 current = result;
-                progress(false, result == null ? "No se pudo leer la ONT. Comprueba el servicio o vuelve a iniciar sesión."
-                    : result.length() == 0 ? "La ONT no reportó bandas editables." : "Bandas disponibles. Los nombres son el último reporte de la ONT.");
+                if (savedNow) pendingSave = null;
+                progress(false, result == null ? "No se pudo conectar. Pide al administrador que revise el acceso."
+                    : saveAfterRead != null && !savedNow ? "Conectado. No se pudo guardar el acceso en este teléfono."
+                    : result.length() == 0 ? "No hay redes editables." : "Elige la red que quieres cambiar.");
             });
         });
     }
@@ -210,7 +269,8 @@ public final class WifiLiveActivity extends Activity {
         b.setText(title);
         b.setTextColor(INK);
         b.setAllCaps(false);
-        b.setMinHeight(dp(48));
+        b.setMinHeight(dp(56));
+        b.setTextSize(17);
         b.setBackground(chip(primary ? ORANGE : WARM, 9));
         b.setOnClickListener(v -> action.run());
         return b;
