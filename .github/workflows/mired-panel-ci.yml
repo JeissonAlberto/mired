@@ -1,8 +1,8 @@
-name: Verify Avidtel interface preview
+name: Verify Avidtel Wi-Fi core
 
 on:
   push:
-    branches: ['design/jasol-wifi-preview-20261214']
+    branches: ['feature/avidtel-wifi-management-20261214']
   pull_request:
     paths:
       - '.github/workflows/mired-panel-ci.yml'
@@ -37,6 +37,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/router-smoke"
           javac -d "$RUNNER_TEMP/router-smoke" MiRedPrueba/app/src/main/java/com/aldhix/loginapi/RouterAddress.java LoginApi2/tests/RouterAddressSmoke.java
           java -cp "$RUNNER_TEMP/router-smoke" com.aldhix.loginapi.RouterAddressSmoke
+          javac -d "$RUNNER_TEMP/router-smoke" MiRedPrueba/app/src/main/java/com/aldhix/loginapi/WifiRules.java MiRedPrueba/tests/WifiRulesSmoke.java
+          java -cp "$RUNNER_TEMP/router-smoke" com.aldhix.loginapi.WifiRulesSmoke
           cp -r LoginApi2/gradle MiRedPrueba/
           cp LoginApi2/gradlew MiRedPrueba/
           cd MiRedPrueba

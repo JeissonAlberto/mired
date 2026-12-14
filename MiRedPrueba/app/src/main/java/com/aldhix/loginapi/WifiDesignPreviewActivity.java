@@ -14,9 +14,7 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashSet;
-import java.util.Locale;
 import java.util.Set;
 
 public final class WifiDesignPreviewActivity extends Activity {
@@ -89,7 +87,8 @@ public final class WifiDesignPreviewActivity extends Activity {
     private void changeName() {
         edit("Nombre de la red", "Nombre de ejemplo. En la app real, cambiarlo podría desconectar tus equipos.",
             demoName, InputType.TYPE_CLASS_TEXT, 32, value -> {
-                if (value.trim().isEmpty() || value.getBytes(StandardCharsets.UTF_8).length > 32) return "Usa entre 1 y 32 bytes.";
+                String error = WifiRules.ssidError(value);
+                if (error != null) return error;
                 demoName = value;
                 networkValue.setText(demoName);
                 return null;
@@ -99,9 +98,7 @@ public final class WifiDesignPreviewActivity extends Activity {
     private void changePassword() {
         edit("Cambiar clave Wi-Fi", "Escribe solo una clave ficticia. No se guardará ni enviará.",
             "", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD, 63, value -> {
-                if (value.length() < 8 || value.length() > 63 || !value.matches("[ -~]+"))
-                    return "Para la prueba, usa de 8 a 63 caracteres ASCII.";
-                return null;
+                return WifiRules.passphraseError(value);
             });
     }
 
@@ -122,10 +119,8 @@ public final class WifiDesignPreviewActivity extends Activity {
 
     private void addMac() {
         edit("Agregar MAC de ejemplo", "Formato: 02:AA:BB:CC:DD:EE", "", InputType.TYPE_CLASS_TEXT, 17, value -> {
-            String m = value.trim().toUpperCase(Locale.ROOT);
-            if (!m.matches("(?:[0-9A-F]{2}:){5}[0-9A-F]{2}")) return "Escribe seis pares hexadecimales.";
-            if ((Integer.parseInt(m.substring(0, 2), 16) & 1) != 0 || m.equals("00:00:00:00:00:00"))
-                return "Usa la dirección unicast de un dispositivo.";
+            String m = WifiRules.blockableMac(value);
+            if (m == null) return "Usa la dirección MAC válida de un dispositivo.";
             if (!blocked.add(m)) return "Esa dirección ya está en la lista.";
             macValue.setText(macSummary());
             return null;
