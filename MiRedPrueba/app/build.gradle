@@ -3,7 +3,7 @@ android {
     namespace 'com.aldhix.loginapi'
     compileSdk 33
     defaultConfig {
-        applicationId 'com.aldhix.mired.diagnostico'
+        applicationId 'com.avidtel.wifi.preview'
         minSdk 23
         targetSdk 33
         versionCode 1

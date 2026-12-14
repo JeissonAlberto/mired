@@ -1,0 +1,114 @@
+name: Deliver Avidtel preview temporarily
+
+on:
+  push:
+    branches: ['delivery/avidtel-preview-20261214']
+
+permissions:
+  contents: read
+
+jobs:
+  diagnostic-apk:
+    if: github.repository == 'JeissonAlberto/mired' && github.event.before == '908fb25530959c9ab5361733ba05310da63ab279' && github.run_attempt == 1
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - name: Checkout exact verified app revision
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
+      - name: Install pinned SDK and build tools
+        run: sdkmanager --install "platforms;android-33" "build-tools;33.0.2"
+      - name: Test private IP validation and compile offline preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/router-smoke"
+          javac -d "$RUNNER_TEMP/router-smoke" MiRedPrueba/app/src/main/java/com/aldhix/loginapi/RouterAddress.java LoginApi2/tests/RouterAddressSmoke.java
+          java -cp "$RUNNER_TEMP/router-smoke" com.aldhix.loginapi.RouterAddressSmoke
+          cp -r LoginApi2/gradle MiRedPrueba/
+          cp LoginApi2/gradlew MiRedPrueba/
+          cd MiRedPrueba
+          for attempt in 1 2; do
+            if bash ./gradlew --no-daemon assembleDebug lintDebug 2>&1 | tee "$RUNNER_TEMP/mired-gradle.log"; then
+              break
+            fi
+            if [ "$attempt" = 2 ] || ! grep -Fq 'status code 429' "$RUNNER_TEMP/mired-gradle.log"; then
+              exit 1
+            fi
+            sleep 30
+          done
+      - name: Verify signature and package; compute checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir dist-diagnostic
+          cp MiRedPrueba/app/build/outputs/apk/debug/app-debug.apk dist-diagnostic/Avidtel-Vista-Previa.apk
+          TOOLS="$ANDROID_HOME/build-tools/33.0.2"
+          "$TOOLS/apksigner" verify --verbose dist-diagnostic/Avidtel-Vista-Previa.apk
+          "$TOOLS/aapt" dump badging dist-diagnostic/Avidtel-Vista-Previa.apk > "$RUNNER_TEMP/mired-badging.txt"
+          grep -F "package: name='com.avidtel.wifi.preview'" "$RUNNER_TEMP/mired-badging.txt"
+          grep -F "launchable-activity: name='com.aldhix.loginapi.WifiDesignPreviewActivity'" "$RUNNER_TEMP/mired-badging.txt"
+          grep -F "application-label:'Avidtel'" "$RUNNER_TEMP/mired-badging.txt"
+          ! grep -F "android.permission.INTERNET" "$RUNNER_TEMP/mired-badging.txt" || exit 1
+          cd dist-diagnostic
+          sha256sum Avidtel-Vista-Previa.apk | tee Avidtel-Vista-Previa.apk.sha256
+
+      - name: Publish authorized temporary download
+        id: publish
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: avidtel-vista-previa-20261214-temporal
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "A release with that tag already exists; nothing changed." >&2
+            exit 1
+          fi
+          printf '%s' "$TAG" > "$RUNNER_TEMP/mired-owned-release"
+          gh release create "$TAG" --target "$GITHUB_SHA" --prerelease --latest=false \
+            --title 'Avidtel · vista previa temporal' \
+            --notes 'Vista previa sin conexión ni credenciales: simula nombre, clave Wi-Fi y filtrado MAC. No cambia el router.' \
+            dist-diagnostic/Avidtel-Vista-Previa.apk dist-diagnostic/Avidtel-Vista-Previa.apk.sha256
+      - name: Verify APK download without signing in
+        shell: bash
+        env:
+          REPO: ${{ github.repository }}
+          TAG: avidtel-vista-previa-20261214-temporal
+        run: |
+          set -euo pipefail
+          curl -fLsS --retry 6 --retry-all-errors --retry-delay 5 --max-time 30 \
+            "https://github.com/$REPO/releases/download/$TAG/Avidtel-Vista-Previa.apk" \
+            -o "$RUNNER_TEMP/mired-public.apk"
+          cmp "$RUNNER_TEMP/mired-public.apk" dist-diagnostic/Avidtel-Vista-Previa.apk
+      - name: Keep direct download available for 45 minutes
+        run: sleep 2700
+      - name: Remove temporary release and its tag
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          test -f "$RUNNER_TEMP/mired-owned-release" || exit 0
+          TAG="$(cat "$RUNNER_TEMP/mired-owned-release")"
+          for attempt in 1 2 3; do
+            if gh release delete "$TAG" --yes --cleanup-tag; then
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
