@@ -1,4 +1,4 @@
-name: Verify JASOL interface preview
+name: Verify Avidtel interface preview
 
 on:
   push:

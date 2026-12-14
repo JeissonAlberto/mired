@@ -24,7 +24,7 @@ public final class WifiDesignPreviewActivity extends Activity {
     private static final int INK = Color.rgb(22, 37, 62);
     private static final int MUTED = Color.rgb(72, 90, 116);
     private static final int BG = Color.rgb(241, 245, 251);
-    private String demoName = "JASOL-Casa";
+    private String demoName = "AVIDTEL-Casa";
     private final Set<String> blocked = new LinkedHashSet<>();
     private TextView networkValue;
     private TextView macValue;
@@ -34,7 +34,7 @@ public final class WifiDesignPreviewActivity extends Activity {
         if (state == null) {
             blocked.add("02:11:22:33:44:55");
         } else {
-            demoName = state.getString("demoName", "JASOL-Casa");
+            demoName = state.getString("demoName", "AVIDTEL-Casa");
             java.util.ArrayList<String> list = state.getStringArrayList("demoBlocked");
             if (list != null) blocked.addAll(list);
         }
@@ -43,7 +43,7 @@ public final class WifiDesignPreviewActivity extends Activity {
         scroll.setBackgroundColor(BG);
         LinearLayout page = stack(dp(20));
         scroll.addView(page);
-        page.addView(label("JASOL", 19, BLUE, true));
+        page.addView(label("AVIDTEL", 19, BLUE, true));
         addWithGap(page, label("Mi Wi-Fi", 32, INK, true), 8);
         addWithGap(page, label("Administra tu red desde un solo lugar.", 16, MUTED, false), 4);
         TextView demo = label("VISTA PREVIA · NO CONECTADA", 13, INK, true);

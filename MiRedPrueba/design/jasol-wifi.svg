@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 812" role="img" aria-labelledby="title description">
-<title id="title">Interfaz JASOL Mi Wi-Fi</title>
+<title id="title">Interfaz Avidtel Mi Wi-Fi</title>
 <desc id="description">Vista previa Android con tres tarjetas: nombre, clave y filtro MAC.</desc>
 <rect width="420" height="812" fill="#F1F5FB" rx="25"/>
 <g font-family="system-ui, sans-serif" fill="#16253E">
-<text x="24" y="54" fill="#114CB5" font-size="20" font-weight="750" letter-spacing="3">JASOL</text>
+<text x="24" y="54" fill="#114CB5" font-size="20" font-weight="750" letter-spacing="3">AVIDTEL</text>
 <text x="24" y="108" font-size="38" font-weight="750">Mi Wi-Fi</text>
 <text x="24" y="138" fill="#485A74" font-size="16">Administra tu red desde un solo lugar.</text>
 <rect x="24" y="158" width="372" height="37" rx="10" fill="#DEEBFF"/>
@@ -11,7 +11,7 @@
 <g>
 <rect x="24" y="211" width="372" height="147" rx="18" fill="white"/>
 <text x="43" y="247" font-size="20" font-weight="700">Nombre de la red</text>
-<text x="43" y="274" fill="#485A74" font-size="17">JASOL-Casa</text>
+<text x="43" y="274" fill="#485A74" font-size="17">AVIDTEL-Casa</text>
 <rect x="43" y="292" width="334" height="48" rx="10" fill="#E8F0FF"/>
 <text x="210" y="322" text-anchor="middle" fill="#114CB5" font-size="16" font-weight="650">Editar nombre</text>
 </g>
