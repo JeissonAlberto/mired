@@ -1,13 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <application android:allowBackup="false" android:usesCleartextTraffic="false"
-        android:label="MiRed Prueba" android:theme="@android:style/Theme.Material.Light">
-        <activity android:name=".RouterPanelActivity" android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-    </application>
+  <application android:allowBackup="false" android:usesCleartextTraffic="false"
+    android:label="JASOL Vista previa" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+    <activity android:name=".WifiDesignPreviewActivity" android:exported="true">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity>
+  </application>
 </manifest>

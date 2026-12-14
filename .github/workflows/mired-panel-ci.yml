@@ -1,8 +1,8 @@
-name: Verify MiRed router panel
+name: Verify JASOL interface preview
 
 on:
   push:
-    branches: ['fix/mired-https-get-20261214']
+    branches: ['design/jasol-wifi-preview-20261214']
   pull_request:
     paths:
       - '.github/workflows/mired-panel-ci.yml'
@@ -51,6 +51,6 @@ jobs:
           "$TOOLS/apksigner" verify --verbose dist-diagnostic/MiRed-Prueba.apk
           "$TOOLS/aapt" dump badging dist-diagnostic/MiRed-Prueba.apk > "$RUNNER_TEMP/mired-badging.txt"
           grep -F "package: name='com.aldhix.mired.diagnostico'" "$RUNNER_TEMP/mired-badging.txt"
-          grep -F "launchable-activity: name='com.aldhix.loginapi.RouterPanelActivity'" "$RUNNER_TEMP/mired-badging.txt"
+          grep -F "launchable-activity: name='com.aldhix.loginapi.WifiDesignPreviewActivity'" "$RUNNER_TEMP/mired-badging.txt"
           cd dist-diagnostic
           sha256sum MiRed-Prueba.apk | tee MiRed-Prueba.apk.sha256
