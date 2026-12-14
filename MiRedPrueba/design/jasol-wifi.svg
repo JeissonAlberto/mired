@@ -1,33 +1,34 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 812" role="img" aria-labelledby="title description">
 <title id="title">Interfaz Avidtel Mi Wi-Fi</title>
 <desc id="description">Vista previa Android con tres tarjetas: nombre, clave y filtro MAC.</desc>
-<rect width="420" height="812" fill="#F1F5FB" rx="25"/>
-<g font-family="system-ui, sans-serif" fill="#16253E">
-<text x="24" y="54" fill="#114CB5" font-size="20" font-weight="750" letter-spacing="3">AVIDTEL</text>
+<rect width="420" height="812" fill="#FAF6F1" rx="25"/>
+<g font-family="system-ui, sans-serif" fill="#21160F">
+<rect x="24" y="25" width="36" height="4" rx="2" fill="#EFAF11"/>
+<text x="24" y="54" fill="#21160F" font-size="20" font-weight="750" letter-spacing="3">AVIDTEL</text>
 <text x="24" y="108" font-size="38" font-weight="750">Mi Wi-Fi</text>
-<text x="24" y="138" fill="#485A74" font-size="16">Administra tu red desde un solo lugar.</text>
-<rect x="24" y="158" width="372" height="37" rx="10" fill="#DEEBFF"/>
+<text x="24" y="138" fill="#5F4A3A" font-size="16">Administra tu red desde un solo lugar.</text>
+<rect x="24" y="158" width="372" height="37" rx="10" fill="#FFEDBB"/>
 <text x="39" y="182" font-size="13" font-weight="700">VISTA PREVIA · NO CONECTADA</text>
 <g>
 <rect x="24" y="211" width="372" height="147" rx="18" fill="white"/>
 <text x="43" y="247" font-size="20" font-weight="700">Nombre de la red</text>
-<text x="43" y="274" fill="#485A74" font-size="17">AVIDTEL-Casa</text>
-<rect x="43" y="292" width="334" height="48" rx="10" fill="#E8F0FF"/>
-<text x="210" y="322" text-anchor="middle" fill="#114CB5" font-size="16" font-weight="650">Editar nombre</text>
+<text x="43" y="274" fill="#5F4A3A" font-size="17">AVIDTEL-Casa</text>
+<rect x="43" y="292" width="334" height="48" rx="10" fill="#FFEEE3"/>
+<text x="210" y="322" text-anchor="middle" fill="#21160F" font-size="16" font-weight="650">Editar nombre</text>
 </g>
 <g transform="translate(0 162)">
 <rect x="24" y="211" width="372" height="147" rx="18" fill="white"/>
 <text x="43" y="247" font-size="20" font-weight="700">Clave Wi-Fi</text>
-<text x="43" y="274" fill="#485A74" font-size="17" letter-spacing="2">••••••••••</text>
-<rect x="43" y="292" width="334" height="48" rx="10" fill="#E8F0FF"/>
-<text x="210" y="322" text-anchor="middle" fill="#114CB5" font-size="16" font-weight="650">Cambiar clave</text>
+<text x="43" y="274" fill="#5F4A3A" font-size="17" letter-spacing="2">••••••••••</text>
+<rect x="43" y="292" width="334" height="48" rx="10" fill="#E36D2B"/>
+<text x="210" y="322" text-anchor="middle" fill="#21160F" font-size="16" font-weight="650">Cambiar clave</text>
 </g>
 <g transform="translate(0 324)">
 <rect x="24" y="211" width="372" height="147" rx="18" fill="white"/>
 <text x="43" y="247" font-size="20" font-weight="700">Filtro MAC</text>
-<text x="43" y="274" fill="#485A74" font-size="16">1 dispositivo bloqueado · ejemplo</text>
-<rect x="43" y="292" width="334" height="48" rx="10" fill="#E8F0FF"/>
-<text x="210" y="322" text-anchor="middle" fill="#114CB5" font-size="16" font-weight="650">Gestionar dispositivos</text>
+<text x="43" y="274" fill="#5F4A3A" font-size="16">1 dispositivo bloqueado · ejemplo</text>
+<rect x="43" y="292" width="334" height="48" rx="10" fill="#FFEEE3"/>
+<text x="210" y="322" text-anchor="middle" fill="#21160F" font-size="16" font-weight="650">Gestionar dispositivos</text>
 </g>
-<text x="24" y="721" fill="#485A74" font-size="14">Datos ficticios. Ninguna acción cambia tu router.</text>
+<text x="24" y="721" fill="#5F4A3A" font-size="14">Datos ficticios. Ninguna acción cambia tu router.</text>
 </g></svg>

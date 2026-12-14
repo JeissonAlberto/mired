@@ -20,10 +20,12 @@ import java.util.Locale;
 import java.util.Set;
 
 public final class WifiDesignPreviewActivity extends Activity {
-    private static final int BLUE = Color.rgb(17, 76, 181);
-    private static final int INK = Color.rgb(22, 37, 62);
-    private static final int MUTED = Color.rgb(72, 90, 116);
-    private static final int BG = Color.rgb(241, 245, 251);
+    private static final int ORANGE = 0xffe36d2b;
+    private static final int GOLD = 0xffefaf11;
+    private static final int WARM = 0xffffeee3;
+    private static final int INK = 0xff21160f;
+    private static final int MUTED = 0xff5f4a3a;
+    private static final int BG = 0xfffaf6f1;
     private String demoName = "AVIDTEL-Casa";
     private final Set<String> blocked = new LinkedHashSet<>();
     private TextView networkValue;
@@ -43,16 +45,19 @@ public final class WifiDesignPreviewActivity extends Activity {
         scroll.setBackgroundColor(BG);
         LinearLayout page = stack(dp(20));
         scroll.addView(page);
-        page.addView(label("AVIDTEL", 19, BLUE, true));
+        View accent = new View(this);
+        accent.setBackground(chip(GOLD, 2));
+        page.addView(accent, new LinearLayout.LayoutParams(dp(36), dp(4)));
+        addWithGap(page, label("AVIDTEL", 19, INK, true), 8);
         addWithGap(page, label("Mi Wi-Fi", 32, INK, true), 8);
         addWithGap(page, label("Administra tu red desde un solo lugar.", 16, MUTED, false), 4);
         TextView demo = label("VISTA PREVIA · NO CONECTADA", 13, INK, true);
         demo.setPadding(dp(12), dp(8), dp(12), dp(8));
-        demo.setBackground(chip(0xffdeebff, 10));
+        demo.setBackground(chip(0xffffedbb, 10));
         addWithGap(page, demo, 16);
-        networkValue = addCard(page, "Nombre de la red", demoName, "Editar nombre", this::changeName);
-        addCard(page, "Clave Wi-Fi", "••••••••••", "Cambiar clave", this::changePassword);
-        macValue = addCard(page, "Filtro MAC", macSummary(), "Gestionar dispositivos", this::manageFilter);
+        networkValue = addCard(page, "Nombre de la red", demoName, "Editar nombre", false, this::changeName);
+        addCard(page, "Clave Wi-Fi", "••••••••••", "Cambiar clave", true, this::changePassword);
+        macValue = addCard(page, "Filtro MAC", macSummary(), "Gestionar dispositivos", false, this::manageFilter);
         addWithGap(page, label("Datos ficticios. Ninguna acción cambia tu router.", 14, MUTED, false), 20);
         setContentView(scroll);
     }
@@ -63,7 +68,7 @@ public final class WifiDesignPreviewActivity extends Activity {
         state.putStringArrayList("demoBlocked", new java.util.ArrayList<>(blocked));
     }
 
-    private TextView addCard(LinearLayout page, String title, String detail, String action, Runnable click) {
+    private TextView addCard(LinearLayout page, String title, String detail, String action, boolean primary, Runnable click) {
         LinearLayout card = stack(dp(16));
         card.setBackground(chip(Color.WHITE, 16));
         card.addView(label(title, 19, INK, true));
@@ -72,9 +77,9 @@ public final class WifiDesignPreviewActivity extends Activity {
         Button button = new Button(this);
         button.setText(action);
         button.setAllCaps(false);
-        button.setTextColor(BLUE);
+        button.setTextColor(INK);
         button.setMinHeight(dp(48));
-        button.setBackground(chip(0xffe8f0ff, 9));
+        button.setBackground(chip(primary ? ORANGE : WARM, 9));
         addWithGap(card, button, 12);
         button.setOnClickListener(v -> click.run());
         addWithGap(page, card, 14);
