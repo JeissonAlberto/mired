@@ -26,12 +26,23 @@ final class SmartOltWifi
         $this->transport = $transport ?? $this->https(...);
     }
 
+    public static function validSsid(string $value): bool
+    {
+        return strlen($value) >= 1 && strlen($value) <= 32 && trim($value, ' ') === $value
+            && strspn($value, 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 `~!@#$%^*()_+={}[];:\'"\\,<.>/?|-') === strlen($value);
+    }
+
+    public static function validPassword(string $value): bool
+    {
+        return trim($value, ' ') === $value && preg_match('/\A[\x20-\x7e]{8,32}\z/D', $value) === 1;
+    }
+
     public function submit(string $band, ?string $ssid, ?string $password): string
     {
         if (!in_array($band, ['2.4', '5'], true)
             || ($ssid === null && $password === null)
-            || ($ssid !== null && (!preg_match('/\A[\x20-\x7e]{1,32}\z/D', $ssid) || trim($ssid) === ''))
-            || ($password !== null && !preg_match('/\A[\x20-\x7e]{8,32}\z/D', $password))
+            || ($ssid !== null && !self::validSsid($ssid))
+            || ($password !== null && !self::validPassword($password))
         ) {
             throw new InvalidArgumentException('Invalid Wi-Fi change.');
         }
@@ -39,6 +50,9 @@ final class SmartOltWifi
         $payload = $this->request('POST', 'set_wifi_settings', null, $body);
         if (($payload['status'] ?? null) !== true || ($payload['response_code'] ?? null) !== 'success') {
             throw new RuntimeException('SmartOLT did not confirm acceptance.');
+        }
+        if (!empty($payload['warning'])) {
+            throw new RuntimeException('SmartOLT returned a warning; verify before retrying.');
         }
         return 'ACCEPTED_NOT_VERIFIED';
     }

@@ -63,4 +63,15 @@ expect($service->readBands() === [
 expect(str_ends_with(end($calls)[1], '/get_wifi_settings/ONT_TEST'), 'normal read does not request live read');
 $reply['wifi_settings'][] = $reply['wifi_settings'][0];
 refuses(fn() => $service->readBands(), RuntimeException::class);
+$n = count($calls);
+foreach ([' FirstPass', 'LastPass '] as $v) {
+    refuses(fn() => $service->submit('5', null, $v), InvalidArgumentException::class);
+}
+foreach ([' Avidtel', 'Avidtel ', 'Casa & TV', 'Café'] as $v) {
+    refuses(fn() => $service->submit('2.4', $v, null), InvalidArgumentException::class);
+}
+expect(count($calls) === $n, 'invalid input never sent');
+expect(SmartOltWifi::validSsid('Casa 2.4!') && SmartOltWifi::validPassword('Mid dle!'), 'interior spaces accepted');
+$reply = ['status' => true, 'response_code' => 'success', 'warning' => 'unexpected provider normalization'];
+refuses(fn() => $service->submit('5', null, 'SafePass!'), RuntimeException::class);
 echo "SmartOLT Wi-Fi adapter smoke: OK\n";

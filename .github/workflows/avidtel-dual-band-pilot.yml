@@ -23,6 +23,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Test Android input rules without a live ONT
+        run: |
+          javac -encoding UTF-8 -d "$RUNNER_TEMP/wifi-rules" MiRedPrueba/app/src/main/java/com/aldhix/loginapi/WifiRules.java tests/Smoke/SmartOltWifiRulesSmoke.java
+          java -cp "$RUNNER_TEMP/wifi-rules" com.aldhix.loginapi.SmartOltWifiRulesSmoke
       - uses: android-actions/setup-android@v4
         with:
           packages: platform-tools

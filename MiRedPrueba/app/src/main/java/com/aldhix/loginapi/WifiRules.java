@@ -27,6 +27,27 @@ final class WifiRules {
                 ? null : "Usa entre 8 y 63 caracteres imprimibles.";
     }
 
+    private static final String SMARTOLT_SSID_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 `~!@#$%^*()_+={}[];:'\"\\,<.>/?|-";
+
+    static String smartOltSsidError(String value) {
+        if (value == null || value.length() < 1 || value.length() > 32) return "Usa de 1 a 32 caracteres.";
+        if (value.startsWith(" ") || value.endsWith(" ")) return "Quita los espacios al inicio y al final.";
+        for (int i = 0; i < value.length(); i++) {
+            if (SMARTOLT_SSID_CHARS.indexOf(value.charAt(i)) < 0) {
+                return "El nombre contiene un carácter no admitido. Evita tildes, & y emojis.";
+            }
+        }
+        return null;
+    }
+
+    static String smartOltPasswordError(String value) {
+        if (value != null && (value.startsWith(" ") || value.endsWith(" "))) return "Quita los espacios al inicio y al final de la clave.";
+        if (value == null || value.length() < 8 || value.length() > 32 || !value.matches("[ -~]+")) {
+            return "Usa de 8 a 32 caracteres, sin tildes ni emojis.";
+        }
+        return null;
+    }
+
     static String blockableMac(String value) {
         if (value == null) return null;
         String result = value.trim().toUpperCase(Locale.ROOT).replace('-', ':');

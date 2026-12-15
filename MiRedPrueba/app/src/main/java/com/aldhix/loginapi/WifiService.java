@@ -39,13 +39,13 @@ final class WifiService {
     }
 
     Result rename(String shortLivedSession, UUID requestId, String band, String name) throws IOException, JSONException {
-        if (!isBand(band) || WifiRules.ssidError(name) != null || !name.matches("[ -~]+")) return Result.REJECTED;
+        if (!isBand(band) || WifiRules.smartOltSsidError(name) != null) return Result.REJECTED;
         return update(shortLivedSession, requestId, new JSONObject().put("action", "rename").put("band", band).put("avidtelPilotSsid", name));
     }
 
     Result changePassphrase(String shortLivedSession, UUID requestId, String band, String passphrase)
             throws IOException, JSONException {
-        if (!isBand(band) || WifiRules.passphraseError(passphrase) != null || passphrase.length() > 32) return Result.REJECTED;
+        if (!isBand(band) || WifiRules.smartOltPasswordError(passphrase) != null) return Result.REJECTED;
         return update(shortLivedSession, requestId, new JSONObject().put("action", "change_passphrase").put("band", band)
                 .put("newPassphrase", passphrase));
     }

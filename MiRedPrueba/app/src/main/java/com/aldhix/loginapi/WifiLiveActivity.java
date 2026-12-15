@@ -205,7 +205,7 @@ public final class WifiLiveActivity extends Activity {
         if (busy || service == null) return;
         LinearLayout fields = stack(dp(18));
         EditText input = input(password ? "Nueva clave Wi-Fi" : "Nuevo nombre Wi-Fi",
-            InputType.TYPE_CLASS_TEXT | (password ? InputType.TYPE_TEXT_VARIATION_PASSWORD : 0), 32);
+            InputType.TYPE_CLASS_TEXT | (password ? InputType.TYPE_TEXT_VARIATION_PASSWORD : 0), 128);
         input.setText(value);
         fields.addView(input);
         AlertDialog d = new AlertDialog.Builder(this).setTitle(band + " GHz · " + (password ? "Cambiar clave" : "Cambiar nombre"))
@@ -215,9 +215,9 @@ public final class WifiLiveActivity extends Activity {
         d.show();
         d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String next = input.getText().toString();
-            String error = password ? WifiRules.passphraseError(next) : WifiRules.ssidError(next);
-            if (error != null || !next.matches("[ -~]+") || next.length() > 32) {
-                input.setError(password ? "Usa de 8 a 32 caracteres ASCII imprimibles." : "Usa de 1 a 32 caracteres ASCII imprimibles.");
+            String error = password ? WifiRules.smartOltPasswordError(next) : WifiRules.smartOltSsidError(next);
+            if (error != null) {
+                input.setError(error);
                 return;
             }
             d.dismiss();

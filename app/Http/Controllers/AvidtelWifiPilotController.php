@@ -51,9 +51,9 @@ final class AvidtelWifiPilotController extends Controller
         if (!$request->isJson() || !preg_match('/\A[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\z/D', $uuid)
             || !in_array($band, ['2.4','5'], true)
             || !in_array($action, ['rename','change_passphrase'], true)
-            || ($action === 'rename' && (!is_string($ssid) || $password !== null || !$this->validSsid($ssid)))
+            || ($action === 'rename' && (!is_string($ssid) || $password !== null || !SmartOltWifi::validSsid($ssid)))
             || ($action === 'change_passphrase' && (!is_string($password) || $ssid !== null
-                || !preg_match('/\A[\x20-\x7e]{8,32}\z/D', $password) || trim($password) === ''))
+                || !SmartOltWifi::validPassword($password)))
         ) {
             return $this->reply(['state' => 'rejected'], 422);
         }
@@ -77,8 +77,4 @@ final class AvidtelWifiPilotController extends Controller
         return $this->reply(['state' => 'accepted_not_verified', 'requestId' => $uuid], 202);
     }
 
-    private function validSsid(string $ssid): bool
-    {
-        return trim($ssid) !== '' && preg_match('/\A[\x20-\x7e]{1,32}\z/D', $ssid) === 1;
-    }
 }
